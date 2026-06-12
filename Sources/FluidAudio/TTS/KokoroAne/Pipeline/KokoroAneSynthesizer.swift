@@ -164,7 +164,20 @@ public struct KokoroAneSynthesizer {
             dictionary: inputs.mapValues { MLFeatureValue(multiArray: $0) })
         let start = Date()
         do {
-            let out = try await model.prediction(from: provider)
+            let out: MLFeatureProvider
+            if stage == .vocoder {
+                // The vocoder's "anchor" output is an unused scalar, but some
+                // CoreML runtimes reject its inferred shape without an explicit
+                // backing. Supplying it here keeps the real "x_pre" output
+                // available for the Tail stage.
+                let options = MLPredictionOptions()
+                options.outputBackings = [
+                    "anchor": try MLMultiArray(shape: [1], dataType: .float16)
+                ]
+                out = try await model.prediction(from: provider, options: options)
+            } else {
+                out = try await model.prediction(from: provider)
+            }
             timing = Date().timeIntervalSince(start) * 1000
             return out
         } catch {
