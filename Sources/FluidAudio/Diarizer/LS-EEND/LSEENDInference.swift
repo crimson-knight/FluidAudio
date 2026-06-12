@@ -50,8 +50,7 @@ public class LSEENDModel {
     ) async throws -> LSEENDModel {
         let directory =
             cacheDirectory
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("FluidAudio/Models")
+            ?? MLModelConfigurationUtils.defaultModelsDirectory()
 
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 

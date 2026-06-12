@@ -96,12 +96,6 @@ public enum Supertonic3ResourceDownloader {
     }
 
     private static func defaultCacheRoot() throws -> URL {
-        // Delegate to the shared TTS cache root (Application Support on iOS,
-        // ~/.cache/fluidaudio on macOS) so all backends share one location.
-        let root = try TtsCacheDirectory.ensure().appendingPathComponent("Models")
-        if !FileManager.default.fileExists(atPath: root.path) {
-            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        }
-        return root
+        try TtsCacheDirectory.modelsDirectory()
     }
 }

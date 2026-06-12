@@ -42,4 +42,24 @@ public enum TtsCacheDirectory {
         }
         return cacheDirectory
     }
+
+    /// Ensures and returns the directory containing TTS model repositories.
+    ///
+    /// Defaults to `TtsCacheDirectory.ensure()/Models`, preserving the current
+    /// platform layout. When `FluidAudio.modelsDirectoryOverride` is set, this
+    /// returns that override directly so all FluidAudio model artifacts can
+    /// share a caller-owned root.
+    public static func modelsDirectory() throws -> URL {
+        let modelsDirectory: URL
+        if let override = FluidAudio.modelsDirectoryOverride {
+            modelsDirectory = override
+        } else {
+            modelsDirectory = try ensure().appendingPathComponent("Models", isDirectory: true)
+        }
+        if !FileManager.default.fileExists(atPath: modelsDirectory.path) {
+            try FileManager.default.createDirectory(
+                at: modelsDirectory, withIntermediateDirectories: true)
+        }
+        return modelsDirectory
+    }
 }

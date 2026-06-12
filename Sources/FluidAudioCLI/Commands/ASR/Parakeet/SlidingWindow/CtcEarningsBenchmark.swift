@@ -18,10 +18,7 @@ public enum CtcEarningsBenchmark {
 
     /// Default CTC model directory for a given variant
     private static func defaultCtcModelPath(for variant: CtcModelVariant) -> String? {
-        let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask
-        ).first!
-        let modelPath = appSupport.appendingPathComponent("FluidAudio/Models/\(variant.repo.folderName)")
+        let modelPath = MLModelConfigurationUtils.defaultModelsDirectory(for: variant.repo)
         if FileManager.default.fileExists(atPath: modelPath.path) {
             return modelPath.path
         }

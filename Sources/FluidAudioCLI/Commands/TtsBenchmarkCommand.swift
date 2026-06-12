@@ -1164,12 +1164,9 @@ public enum TtsBenchmarkCommand {
         if let override {
             return resolveURL(override, isDirectory: true)
         }
-        let appSupport = try FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask, appropriateFor: nil, create: true)
         // `downloadRepo` appends `repo.folderName` (cohere-transcribe/q8), so
         // pass the Models base dir and let it land the bundle at `target`.
-        let modelsBase = appSupport.appendingPathComponent("FluidAudio/Models")
+        let modelsBase = MLModelConfigurationUtils.defaultModelsDirectory()
         let target = modelsBase.appendingPathComponent("cohere-transcribe/q8")
         let needed = [
             ModelNames.CohereTranscribe.encoderCompiledFile,

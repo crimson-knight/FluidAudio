@@ -24,6 +24,7 @@ public actor MultilingualG2PModel {
     // CoreML models (lazy-loaded)
     private var encoder: MLModel?
     private var decoder: MLModel?
+    private var loadedDirectory: URL?
 
     private init() {}
 
@@ -145,11 +146,13 @@ public actor MultilingualG2PModel {
     // MARK: - Private
 
     private func loadIfNeeded() throws {
-        if encoder != nil && decoder != nil { return }
-
-        let modelsDir = try TtsCacheDirectory.ensure()
-            .appendingPathComponent("Models")
+        let modelsDir = try TtsCacheDirectory.modelsDirectory()
             .appendingPathComponent(Repo.kokoro.folderName)
+            .standardizedFileURL
+
+        if encoder != nil && decoder != nil && loadedDirectory == modelsDir {
+            return
+        }
 
         let encoderURL = modelsDir.appendingPathComponent(ModelNames.MultilingualG2P.encoderFile)
         guard FileManager.default.fileExists(atPath: encoderURL.path) else {
@@ -168,6 +171,7 @@ public actor MultilingualG2PModel {
 
         encoder = try MLModel(contentsOf: encoderURL, configuration: config)
         decoder = try MLModel(contentsOf: decoderURL, configuration: config)
+        loadedDirectory = modelsDir
 
         logger.info("Loaded multilingual G2P CoreML models from \(modelsDir.path)")
     }

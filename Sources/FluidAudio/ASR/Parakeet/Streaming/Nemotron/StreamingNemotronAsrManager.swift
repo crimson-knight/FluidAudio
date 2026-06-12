@@ -148,11 +148,7 @@ public actor StreamingNemotronAsrManager {
 
         let modelsBaseDir =
             directory
-            ?? FileManager.default.urls(
-                for: .applicationSupportDirectory, in: .userDomainMask
-            ).first!
-            .appendingPathComponent("FluidAudio", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+            ?? MLModelConfigurationUtils.defaultModelsDirectory()
 
         let cacheDir = modelsBaseDir.appendingPathComponent(repo.folderName)
         let encoderInt8Path = cacheDir.appendingPathComponent("encoder/\(NemotronEncoder.fileName)")

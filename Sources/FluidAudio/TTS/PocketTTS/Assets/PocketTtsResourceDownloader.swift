@@ -40,9 +40,12 @@ public enum PocketTtsResourceDownloader {
         precision: PocketTtsPrecision = .fp16,
         progressHandler: DownloadUtils.ProgressHandler? = nil
     ) async throws -> URL {
-        let targetDir = try directory ?? cacheDirectory()
-        let modelsDirectory = targetDir.appendingPathComponent(
-            PocketTtsConstants.defaultModelsSubdirectory)
+        let modelsDirectory: URL
+        if let directory {
+            modelsDirectory = directory.appendingPathComponent(PocketTtsConstants.defaultModelsSubdirectory)
+        } else {
+            modelsDirectory = try TtsCacheDirectory.modelsDirectory()
+        }
 
         let repoDir = modelsDirectory.appendingPathComponent(Repo.pocketTts.folderName)
         let subdir = language.repoSubdirectory
@@ -190,9 +193,12 @@ public enum PocketTtsResourceDownloader {
     /// - Parameter directory: Optional override for the base cache directory.
     ///   When `nil`, uses the default platform cache location.
     public static func ensureMimiEncoder(directory: URL? = nil) async throws -> URL {
-        let targetDir = try directory ?? cacheDirectory()
-        let modelsDirectory = targetDir.appendingPathComponent(
-            PocketTtsConstants.defaultModelsSubdirectory)
+        let modelsDirectory: URL
+        if let directory {
+            modelsDirectory = directory.appendingPathComponent(PocketTtsConstants.defaultModelsSubdirectory)
+        } else {
+            modelsDirectory = try TtsCacheDirectory.modelsDirectory()
+        }
         let repoDir = modelsDirectory.appendingPathComponent(Repo.pocketTts.folderName)
         let encoderPath = repoDir.appendingPathComponent(ModelNames.PocketTTS.mimiEncoderFile)
 
@@ -257,13 +263,5 @@ public enum PocketTtsResourceDownloader {
         }
 
         return try PocketTtsConstantsLoader.loadVoice(voice, from: languageRoot)
-    }
-
-    // MARK: - Private
-
-    private static func cacheDirectory() throws -> URL {
-        // Delegate to the shared TTS cache root (Application Support on iOS,
-        // ~/.cache/fluidaudio on macOS) so all backends share one location.
-        return try TtsCacheDirectory.ensure()
     }
 }

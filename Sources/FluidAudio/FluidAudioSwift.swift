@@ -27,5 +27,11 @@ public typealias SpeakerDiarizationError = DiarizerError
 // and will be available when importing FluidAudio module
 
 public struct FluidAudio {
-    // Empty struct for namespace - all functionality is in the module's types
+    /// Optional root directory for FluidAudio-managed model artifacts.
+    ///
+    /// When set, default model lookups use this directory instead of the
+    /// platform defaults (`Application Support/FluidAudio/Models` for ASR and
+    /// `~/.cache/fluidaudio/Models` for TTS on macOS). Explicit directory
+    /// parameters on individual loaders still take precedence.
+    nonisolated(unsafe) public static var modelsDirectoryOverride: URL?
 }

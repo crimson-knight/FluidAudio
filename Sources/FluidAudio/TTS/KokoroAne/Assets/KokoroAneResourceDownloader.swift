@@ -8,7 +8,7 @@ public enum KokoroAneResourceDownloader {
 
     /// Default cache subdirectory under the platform cache root.
     /// Resolves to `~/.cache/fluidaudio/Models/` on macOS,
-    /// `<App caches>/fluidaudio/Models/` on iOS.
+    /// `<Application Support>/fluidaudio/Models/` on iOS.
     public static let modelsSubdirectory = "Models"
 
     /// Ensure all required mlmodelc + vocab + default voice files are present.
@@ -328,8 +328,6 @@ public enum KokoroAneResourceDownloader {
     // MARK: - Private
 
     private static func defaultModelsDirectory() throws -> URL {
-        // Delegate to the shared TTS cache root (Application Support on iOS,
-        // ~/.cache/fluidaudio on macOS) so all backends share one location.
-        return try TtsCacheDirectory.ensure().appendingPathComponent(modelsSubdirectory)
+        try TtsCacheDirectory.modelsDirectory()
     }
 }

@@ -125,13 +125,15 @@ public actor VadManager {
         from directory: URL? = nil,
         progressHandler: DownloadUtils.ProgressHandler? = nil
     ) async throws {
-        let baseDirectory = directory ?? getDefaultBaseDirectory()
+        let modelsDirectory =
+            directory?.appendingPathComponent("Models", isDirectory: true)
+            ?? MLModelConfigurationUtils.defaultModelsDirectory()
 
         // Use DownloadUtils to load the model (handles downloading if needed)
         let models = try await DownloadUtils.loadModels(
             .vad,
             modelNames: Array(ModelNames.VAD.requiredModels),
-            directory: baseDirectory.appendingPathComponent("Models"),
+            directory: modelsDirectory,
             computeUnits: config.computeUnits,
             progressHandler: progressHandler
         )
@@ -144,13 +146,6 @@ public actor VadManager {
 
         self.vadModel = vadModel
         logger.info("VAD model loaded successfully")
-    }
-
-    private func getDefaultBaseDirectory() -> URL {
-        let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask
-        ).first!
-        return appSupport.appendingPathComponent("FluidAudio", isDirectory: true)
     }
 
     /// Check if audio chunk is completely silent (all zeros or below threshold)

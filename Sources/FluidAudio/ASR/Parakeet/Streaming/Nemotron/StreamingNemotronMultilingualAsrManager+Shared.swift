@@ -370,11 +370,7 @@ extension StreamingNemotronMultilingualAsrManager {
 
         let modelsBaseDir =
             directory
-            ?? FileManager.default.urls(
-                for: .applicationSupportDirectory, in: .userDomainMask
-            ).first!
-            .appendingPathComponent("FluidAudio", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+            ?? MLModelConfigurationUtils.defaultModelsDirectory()
 
         let repoCacheDir = modelsBaseDir.appendingPathComponent(Repo.nemotronMultilingual.folderName)
         let variantDir = repoCacheDir.appendingPathComponent(subdirectory)

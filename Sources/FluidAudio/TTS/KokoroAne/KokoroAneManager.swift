@@ -29,6 +29,7 @@ public actor KokoroAneManager {
     private let logger = AppLogger(category: "KokoroAneManager")
     private let store: KokoroAneModelStore
     private let variant: KokoroAneVariant
+    private let directory: URL?
     private var defaultVoice: String
 
     public init(
@@ -39,6 +40,7 @@ public actor KokoroAneManager {
         modelStore: KokoroAneModelStore? = nil
     ) {
         self.variant = variant
+        self.directory = directory
         self.defaultVoice = defaultVoice ?? variant.defaultVoice
         self.store =
             modelStore
@@ -52,27 +54,20 @@ public actor KokoroAneManager {
     /// pack. Optionally pre-warm additional voice packs.
     public func initialize(preloadVoices: Set<String>? = nil) async throws {
         try await store.loadIfNeeded()
-        // English G2P CoreML assets live in the kokoro repo and are loaded
-        // from ~/.cache/fluidaudio/Models/kokoro/. The Mandarin variant
-        // routes through the in-process MandarinG2P pipeline (loaded by
-        // store.loadIfNeeded()) and never calls G2PModel.shared, so the
+        // English G2P CoreML assets live in the kokoro repo. The Mandarin
+        // variant routes through the in-process MandarinG2P pipeline (loaded
+        // by store.loadIfNeeded()) and never calls G2PModel.shared, so the
         // English G2P bundle would just be wasted bandwidth + memory.
         //
-        // For English: G2PModel.loadIfNeeded only reads from cache (it
-        // never downloads), so first-time KokoroAne users who have never
-        // run the regular kokoro backend would otherwise hit a cryptic
-        // G2PModelError.vocabLoadFailed. Fetch G2P assets explicitly
-        // before warming the in-process G2P model.
-        //
-        // NOTE: pass nil (not `directory`) — `G2PModel.shared` is a singleton
-        // that hardcodes the default cache path (TtsCacheDirectory.ensure()
-        // /Models/kokoro). If we honoured the caller's custom `directory` here
-        // we'd download to a path G2PModel can't see and still hit
-        // vocabLoadFailed. The KokoroAne mlmodelc chain itself does respect
-        // `directory` (via store), only the shared G2P assets are pinned.
+        // For English: G2PModel.loadIfNeeded only reads from cache (it never
+        // downloads), so first-time KokoroAne users who have never run the
+        // regular kokoro backend would otherwise hit a cryptic
+        // G2PModelError.vocabLoadFailed. Fetch G2P assets explicitly before
+        // warming the in-process G2P model, using the same directory as the
+        // KokoroAne model chain when one was supplied.
         if variant == .english {
-            try await KokoroAneResourceDownloader.ensureG2PAssets(directory: nil)
-            try await G2PModel.shared.ensureModelsAvailable()
+            try await KokoroAneResourceDownloader.ensureG2PAssets(directory: directory)
+            try await G2PModel.shared.ensureModelsAvailable(directory: directory)
         }
         if let voices = preloadVoices {
             for voice in voices {
@@ -225,7 +220,7 @@ public actor KokoroAneManager {
             let cleaned = word.trimmingCharacters(in: .punctuationCharacters).lowercased()
             guard !cleaned.isEmpty else { continue }
             do {
-                if let ipa = try await G2PModel.shared.phonemize(word: cleaned) {
+                if let ipa = try await G2PModel.shared.phonemize(word: cleaned, directory: directory) {
                     parts.append(ipa.joined())
                 } else {
                     logger.warning("G2P returned nil for word '\(cleaned)' — skipping")

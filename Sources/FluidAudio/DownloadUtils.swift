@@ -227,6 +227,12 @@ public class DownloadUtils {
     public static func clearAllModelCaches() {
         let fm = FileManager.default
 
+        if let override = FluidAudio.modelsDirectoryOverride {
+            try? fm.removeItem(at: override)
+            logger.info("All model caches cleared")
+            return
+        }
+
         // ASR, VAD, Diarization models
         if let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             let modelsDir = appSupport.appendingPathComponent("FluidAudio/Models")

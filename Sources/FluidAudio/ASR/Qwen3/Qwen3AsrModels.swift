@@ -119,7 +119,7 @@ public struct Qwen3AsrModels: Sendable {
         progressHandler: DownloadUtils.ProgressHandler? = nil
     ) async throws -> URL {
         let targetDir = directory ?? defaultCacheDirectory(variant: variant)
-        let modelsRoot = modelsRootDirectory()
+        let modelsRoot = targetDir.deletingLastPathComponent()
 
         if !force && modelsExist(at: targetDir) {
             logger.info("Qwen3-ASR \(variant.rawValue) models already present at: \(targetDir.path)")
@@ -152,20 +152,7 @@ public struct Qwen3AsrModels: Sendable {
 
     /// Root directory for all FluidAudio model caches.
     private static func modelsRootDirectory() -> URL {
-        guard
-            let appSupport = FileManager.default.urls(
-                for: .applicationSupportDirectory, in: .userDomainMask
-            ).first
-        else {
-            // Fallback to temporary directory if application support unavailable
-            return FileManager.default.temporaryDirectory
-                .appendingPathComponent("FluidAudio", isDirectory: true)
-                .appendingPathComponent("Models", isDirectory: true)
-        }
-        return
-            appSupport
-            .appendingPathComponent("FluidAudio", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+        MLModelConfigurationUtils.defaultModelsDirectory()
     }
 
     /// Default cache directory for Qwen3-ASR models.

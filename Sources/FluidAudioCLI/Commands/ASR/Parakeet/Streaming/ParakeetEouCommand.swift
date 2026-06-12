@@ -162,11 +162,8 @@ struct ParakeetEouCommand {
 
     /// Get the standard models directory in Application Support
     static func getModelsDirectory() -> URL {
-        let applicationSupportURL = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask
-        ).first!
-        let appDirectory = applicationSupportURL.appendingPathComponent("FluidAudio", isDirectory: true)
-        return appDirectory.appendingPathComponent("Models/parakeet-eou-streaming", isDirectory: true)
+        MLModelConfigurationUtils.defaultModelsDirectory()
+            .appendingPathComponent("parakeet-eou-streaming", isDirectory: true)
     }
 
     static func downloadModels(to destination: URL, chunkSize: StreamingChunkSize) async throws {

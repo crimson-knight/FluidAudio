@@ -37,12 +37,13 @@ actor G2PModel {
     // CoreML models (lazy-loaded)
     private var encoder: MLModel?
     private var decoder: MLModel?
+    private var loadedDirectory: URL?
 
     private init() {}
 
-    func phonemize(word: String) throws -> [String]? {
+    func phonemize(word: String, directory: URL? = nil) throws -> [String]? {
         do {
-            try loadIfNeeded()
+            try loadIfNeeded(directory: directory)
         } catch {
             if ProcessInfo.processInfo.environment["CI"] != nil {
                 logger.warning("G2P unavailable in CI, returning nil for word: \(word)")
@@ -156,18 +157,26 @@ actor G2PModel {
     }
 
     /// Verifies that CoreML models and vocab can be loaded.
-    func ensureModelsAvailable() throws {
-        try loadIfNeeded()
+    func ensureModelsAvailable(directory: URL? = nil) throws {
+        try loadIfNeeded(directory: directory)
     }
 
     // MARK: - Private
 
-    private func loadIfNeeded() throws {
-        if graphemeToId != nil && encoder != nil && decoder != nil { return }
-
-        let kokoroDir = try TtsCacheDirectory.ensure()
-            .appendingPathComponent("Models")
+    private func loadIfNeeded(directory: URL? = nil) throws {
+        let modelsDirectory: URL
+        if let directory {
+            modelsDirectory = directory
+        } else {
+            modelsDirectory = try TtsCacheDirectory.modelsDirectory()
+        }
+        let kokoroDir = modelsDirectory
             .appendingPathComponent(Repo.kokoro.folderName)
+            .standardizedFileURL
+
+        if graphemeToId != nil && encoder != nil && decoder != nil && loadedDirectory == kokoroDir {
+            return
+        }
 
         // Load g2p_vocab.json from cache directory
         let vocabURL = kokoroDir.appendingPathComponent(ModelNames.G2P.vocabularyFile)
@@ -220,6 +229,7 @@ actor G2PModel {
 
         encoder = try MLModel(contentsOf: encoderURL, configuration: config)
         decoder = try MLModel(contentsOf: decoderURL, configuration: config)
+        loadedDirectory = kokoroDir
 
         logger.info("Loaded G2P CoreML models")
     }

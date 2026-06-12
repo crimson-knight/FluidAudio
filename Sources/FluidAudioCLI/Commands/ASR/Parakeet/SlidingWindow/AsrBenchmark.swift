@@ -141,9 +141,8 @@ public class ASRBenchmark {
         var streamingEouManager: StreamingEouAsrManager?
         if config.useStreamingEou {
             streamingEouManager = StreamingEouAsrManager()
-            let modelDir = URL(fileURLWithPath: "/Users/kikow/brandon/FluidAudioSwift/Models/ParakeetEOU/Streaming")
             do {
-                try await streamingEouManager?.loadModels(from: modelDir)
+                try await streamingEouManager?.loadModels()
                 logger.info("Initialized Streaming EOU Manager")
             } catch {
                 logger.error("Failed to initialize Streaming EOU Manager: \(error)")
@@ -811,8 +810,7 @@ extension ASRBenchmark {
                 logger.info("Running in Feature Dump Mode")
 
                 let streamingEouManager = StreamingEouAsrManager(debugFeatures: true)
-                let modelDir = URL(fileURLWithPath: "/Users/kikow/brandon/FluidAudioSwift/Models/ParakeetEOU/Streaming")
-                try await streamingEouManager.loadModels(from: modelDir)
+                try await streamingEouManager.loadModels()
 
                 // Process single file
                 let fileUrl = URL(fileURLWithPath: singleFile)

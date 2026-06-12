@@ -384,8 +384,7 @@ public class NemotronBenchmark {
 
         // Check default cache location
         // Note: downloadRepo appends repo.folderName internally, so we use the parent dir
-        let modelsBaseDir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".cache/fluidaudio/models")
+        let modelsBaseDir = MLModelConfigurationUtils.defaultModelsDirectory()
         let cacheDir = modelsBaseDir.appendingPathComponent(repo.folderName)
 
         // Check for int8 encoder (the only format loaded by StreamingNemotronAsrManager)

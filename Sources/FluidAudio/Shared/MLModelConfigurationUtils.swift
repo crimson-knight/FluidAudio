@@ -35,11 +35,16 @@ public enum MLModelConfigurationUtils {
     ///   returns `~/Library/Application Support/FluidAudio/Models/`.
     /// - Returns: URL for the models directory.
     public static func defaultModelsDirectory(for repo: Repo? = nil) -> URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        var url =
-            base
-            .appendingPathComponent("FluidAudio", isDirectory: true)
-            .appendingPathComponent("Models", isDirectory: true)
+        var url: URL
+        if let override = FluidAudio.modelsDirectoryOverride {
+            url = override
+        } else {
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+            url =
+                base
+                .appendingPathComponent("FluidAudio", isDirectory: true)
+                .appendingPathComponent("Models", isDirectory: true)
+        }
         if let repo {
             url = url.appendingPathComponent(repo.folderName, isDirectory: true)
         }
